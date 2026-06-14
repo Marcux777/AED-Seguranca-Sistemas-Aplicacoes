@@ -1,0 +1,124 @@
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+% Pacotes
+% ------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{indentfirst}
+\usepackage{setspace}
+
+% ------------------------------------------------------------------
+% Configuração de hyperref
+% ------------------------------------------------------------------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+% ------------------------------------------------------------------
+% Estilo para blocos de código
+% ------------------------------------------------------------------
+\definecolor{codegray}{rgb}{0.95,0.95,0.95}
+\lstset{
+    backgroundcolor=\color{codegray},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    captionpos=b,
+    showstringspaces=false
+}
+
+\onehalfspacing
+
+% ------------------------------------------------------------------
+% Dados do trabalho
+% ------------------------------------------------------------------
+\title{Relatório: Laboratórios Gamificados de Segurança \\ (SQL Injection e Cross-Site Scripting)}
+\author{Marcus Vinicius}
+\date{\today}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+% Capa / Título
+% ------------------------------------------------------------------
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+Este relatório apresenta os laboratórios gamificados desenvolvidos para a
+disciplina de Segurança de Sistemas e Aplicações, abordando as
+vulnerabilidades de \textit{SQL Injection} (SQLi) e \textit{Cross-Site
+Scripting} (XSS). São descritos os objetivos, a arquitetura das aplicações,
+a metodologia de exploração e as contramedidas correspondentes.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------------
+% Conteúdo
+% ------------------------------------------------------------------
+\section{Introdução}
+\label{sec:introducao}
+
+% TODO: contextualizar o tema e os objetivos do trabalho.
+
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
+
+\subsection{SQL Injection}
+% TODO
+
+\subsection{Cross-Site Scripting (XSS)}
+% TODO
+
+\section{Metodologia}
+\label{sec:metodologia}
+
+% TODO: descrever as ferramentas (Next.js, TypeScript) e o ambiente.
+
+\section{Desenvolvimento}
+\label{sec:desenvolvimento}
+
+\subsection{Laboratório de SQL Injection}
+% TODO
+
+\subsection{Laboratório de XSS}
+% TODO
+
+\section{Resultados e Discussão}
+\label{sec:resultados}
+
+% TODO
+
+\section{Conclusão}
+\label{sec:conclusao}
+
+% TODO
+
+% ------------------------------------------------------------------
+% Referências
+% ------------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{owasp}
+OWASP Foundation. \textit{OWASP Top 10}. Disponível em:
+\url{https://owasp.org/www-project-top-ten/}.
+
+\end{thebibliography}
+
+\end{document}

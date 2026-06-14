@@ -1,0 +1,18 @@
+# Dependências
+node_modules/
+.next/
+out/
+build/
+
+# LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.fls
+relatorio/*.fdb_latexmk
+relatorio/*.synctex.gz
+
+# Sistema
+.DS_Store
+*.pem
