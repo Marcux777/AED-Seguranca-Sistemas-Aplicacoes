@@ -1,124 +1,145 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
 
-% ------------------------------------------------------------------
-% Pacotes
-% ------------------------------------------------------------------
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[brazil]{babel}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{graphicx}
-\usepackage{hyperref}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{indentfirst}
-\usepackage{setspace}
-
-% ------------------------------------------------------------------
-% Configuração de hyperref
-% ------------------------------------------------------------------
-\hypersetup{
-    colorlinks=true,
-    linkcolor=black,
-    citecolor=black,
-    urlcolor=blue
-}
-
-% ------------------------------------------------------------------
-% Estilo para blocos de código
-% ------------------------------------------------------------------
-\definecolor{codegray}{rgb}{0.95,0.95,0.95}
-\lstset{
-    backgroundcolor=\color{codegray},
-    basicstyle=\ttfamily\footnotesize,
-    breaklines=true,
-    frame=single,
-    numbers=left,
-    numberstyle=\tiny,
-    captionpos=b,
-    showstringspaces=false
-}
-
-\onehalfspacing
-
-% ------------------------------------------------------------------
-% Dados do trabalho
-% ------------------------------------------------------------------
-\title{Relatório: Laboratórios Gamificados de Segurança \\ (SQL Injection e Cross-Site Scripting)}
-\author{Marcus Vinicius}
-\date{\today}
+\title{Análise de Vulnerabilidades em Sistemas Reais (OWASP Top 10)}
+\author{Marcus Vinicius Santos da Silva \and Frederick Vitorino de Lima \and Wisley Victor Ferreira Santos}
+\date{June 2026}
 
 \begin{document}
 
-% ------------------------------------------------------------------
-% Capa / Título
-% ------------------------------------------------------------------
 \maketitle
-\thispagestyle{empty}
 
-\begin{abstract}
-\noindent
-Este relatório apresenta os laboratórios gamificados desenvolvidos para a
-disciplina de Segurança de Sistemas e Aplicações, abordando as
-vulnerabilidades de \textit{SQL Injection} (SQLi) e \textit{Cross-Site
-Scripting} (XSS). São descritos os objetivos, a arquitetura das aplicações,
-a metodologia de exploração e as contramedidas correspondentes.
-\end{abstract}
-
-\newpage
 \tableofcontents
-\newpage
 
-% ------------------------------------------------------------------
-% Conteúdo
-% ------------------------------------------------------------------
 \section{Introdução}
-\label{sec:introducao}
+A crescente dependência de aplicações web em setores como o financeiro, a saúde,
+o setor público e o comércio ampliou significativamente a superfície de ataque
+exposta na internet, tornando a segurança de aplicações um requisito central no
+desenvolvimento de software. Boa parte das vulnerabilidades web não resulta de
+falhas isoladas, mas de um mesmo padrão: o tratamento inadequado de dados não
+confiáveis, cujo impacto pode variar do vazamento de informações sensíveis a
+perdas financeiras expressivas e danos reputacionais~\cite{Neupane_2025}. Nesse
+contexto, o OWASP Top 10, mantido pela \textit{Open Web Application Security
+Project}, consolida as categorias de risco mais críticas e recorrentes em
+aplicações web~\cite{owasp2021}. Este relatório adota tal referência para
+fundamentar teoricamente três vulnerabilidades clássicas e ainda prevalentes:
+injeção de SQL, \textit{Cross-Site Scripting} (XSS) e falhas de autenticação.
 
-% TODO: contextualizar o tema e os objetivos do trabalho.
+\section{OWASP Top 10}
+O OWASP Top 10 não constitui uma norma formal, mas um documento de consenso que
+reúne, a partir de dados coletados de um amplo conjunto de aplicações reais e da
+experiência de profissionais da área, as dez categorias de risco mais frequentes
+e de maior impacto, sendo revisado periodicamente para refletir a evolução do
+cenário de ameaças~\cite{owasp2021}. Cada categoria agrega famílias inteiras de
+fraquezas relacionadas --- como falhas de injeção ou de controle de acesso ---, o
+que confere à lista o caráter de um mapa de prioridades, e não de um catálogo
+exaustivo de todas as vulnerabilidades possíveis.
 
-\section{Fundamentação Teórica}
-\label{sec:fundamentacao}
+Essa abrangência, no entanto, é objeto de discussão. Sane~\cite{Sane_2020}
+questiona se as dez categorias são suficientes para orientar a produção de código
+seguro, argumentando que vulnerabilidades menos frequentes --- porém não menos
+perigosas --- acabam fora do escopo; tal limitação sugere que a lista deva ser
+interpretada como requisito mínimo, e não como cobertura completa de segurança.
+Apesar disso, seu valor metodológico é amplamente reconhecido: o Top 10 é
+empregado como referência em processos de Avaliação de Vulnerabilidades e Teste
+de Invasão (VAPT) e, conforme demonstram Ventura et al.~\cite{Ventura_2023} em
+ambiente controlado, um procedimento de auditoria estruturado a partir dele pode
+alcançar precisão superior a 90\% na identificação das vulnerabilidades
+investigadas.
 
-\subsection{SQL Injection}
-% TODO
+\section{Vulnerabilidades Analisadas}
+
+\subsection{SQL Injection (SQLi)}
+A injeção de SQL (SQLi), catalogada pela MITRE como a fraqueza CWE-89, ocorre
+quando uma aplicação constrói consultas ao banco de dados concatenando
+diretamente entradas fornecidas pelo usuário, eliminando a separação entre código
+e dado~\cite{Neupane_2025}. Ao inserir, em um campo de entrada, conteúdo
+interpretado pelo SGBD como parte da instrução, o atacante é capaz de subverter a
+lógica da consulta original. As consequências variam conforme o vetor explorado:
+leitura não autorizada de dados confidenciais, alteração ou destruição de
+registros, evasão de mecanismos de autenticação e, em casos extremos,
+comprometimento do servidor que hospeda o banco de dados~\cite{Kolhe_2014}.
+
+A gravidade da SQLi é reforçada por incidentes de grande escala.
+Neupane~\cite{Neupane_2025} relata, entre outros, o vazamento de dados de cerca
+de trinta milhões de candidatos a emprego no \textit{National Job Portal}
+indiano, o comprometimento do site da British Airways em 2019 e o ataque ao Banco
+Central de Bangladesh, em 2016, que resultou em prejuízo da ordem de oitenta e um
+milhões de dólares. A persistência da vulnerabilidade, apesar de documentada há
+décadas, é atribuída a fatores como validação de entrada inadequada, práticas de
+codificação deficientes, a crescente sofisticação dos atacantes, a complexidade
+das aplicações modernas e a ausência de padronização nas práticas de
+segurança~\cite{Neupane_2025}.
+
+As contramedidas, por sua vez, são bem estabelecidas. A principal delas é o uso
+de consultas parametrizadas (\textit{prepared statements}), que vinculam a
+entrada do usuário como dado e impedem sua interpretação como código,
+complementadas pela validação e sanitização de entradas e pela aplicação do
+princípio do menor privilégio no acesso ao banco~\cite{Kolhe_2014}. Como nenhuma
+medida isolada é suficiente, recomenda-se a realização contínua de avaliações de
+segurança e testes de invasão --- apoiados por ferramentas como \texttt{sqlmap},
+OWASP ZAP e Burp Suite --- para identificar e corrigir as falhas antes que sejam
+exploradas~\cite{Neupane_2025}.
+
+\textit{Demonstração prática:} laboratório simulado \texttt{sqli-gamified-lab}.
 
 \subsection{Cross-Site Scripting (XSS)}
-% TODO
+Enquanto a injeção de SQL tem como alvo o servidor de banco de dados, o
+\textit{Cross-Site Scripting} (XSS) desloca o ataque para o navegador do usuário.
+A vulnerabilidade permite que um atacante injete e execute código de script no
+contexto de uma página confiável, contornando a política de mesma origem
+(\textit{same-origin policy}) que normalmente isolaria conteúdos de domínios
+distintos~\cite{Gupta_2020}. Uma vez executado com os privilégios do usuário
+legítimo, o script pode roubar cookies de sessão, capturar credenciais e dados
+digitados, modificar o conteúdo exibido ou realizar ações em nome da
+vítima~\cite{Tripathi_2019}.
 
-\section{Metodologia}
-\label{sec:metodologia}
+A literatura distingue três variantes principais. No XSS \textit{refletido}, o
+conteúdo malicioso é enviado na requisição e imediatamente devolvido na resposta,
+exigindo que a vítima acesse um link manipulado. No XSS \textit{armazenado},
+considerado o mais grave, o script é persistido no servidor --- por exemplo, em
+um campo de comentário --- e atinge todos os usuários que visualizam o recurso.
+Já o XSS \textit{baseado em DOM} manifesta-se inteiramente no lado do cliente, a
+partir da manipulação insegura do \textit{Document Object Model}~\cite{Gupta_2020}.
+Apesar das diferenças, todas compartilham a mesma causa raiz: a renderização de
+dados não sanitizados~\cite{Tripathi_2019}. A mitigação fundamenta-se na
+codificação contextual da saída (\textit{output encoding}), na validação rigorosa
+de entradas e na adoção de defesas em profundidade como a \textit{Content
+Security Policy}, que restringe as fontes de script que o navegador aceita
+executar~\cite{Gupta_2020}.
 
-% TODO: descrever as ferramentas (Next.js, TypeScript) e o ambiente.
+\textit{Demonstração prática:} laboratório simulado \texttt{xss-gamified-lab}.
 
-\section{Desenvolvimento}
-\label{sec:desenvolvimento}
+\subsection{Falhas de Autenticação}
+As falhas de autenticação e de gerenciamento de sessão referem-se à fragilidade
+dos mecanismos responsáveis por verificar a identidade do usuário e por preservar
+esse reconhecimento ao longo da navegação. Diferentemente das vulnerabilidades
+anteriores, sua exploração nem sempre depende da injeção de código: com
+frequência, decorre de decisões de projeto inseguras~\cite{Hassan_2018}. Entre os
+problemas mais recorrentes estão o armazenamento inadequado de senhas (em texto
+claro ou com funções de \textit{hash} fracas), o uso de identificadores de sessão
+previsíveis, a ausência de proteção contra tentativas sucessivas de autenticação
+(\textit{brute force} e \textit{credential stuffing}) e a manutenção de tokens de
+sessão sem expiração ou invalidação adequada. Tais falhas conduzem ao sequestro
+de contas e, por consequência, ao acesso indevido aos recursos associados à
+vítima~\cite{Hassan_2018}.
 
-\subsection{Laboratório de SQL Injection}
-% TODO
+A defesa contra essas falhas combina mecanismos de autenticação robustos ---
+preferencialmente com múltiplos fatores ---, o gerenciamento cuidadoso do ciclo
+de vida da sessão (geração aleatória, expiração e invalidação dos tokens) e o
+armazenamento de credenciais por meio de funções de \textit{hash} criptográficas
+apropriadas~\cite{Sharma_2017}. Igualmente importante é a adoção de processos
+sistemáticos de descoberta e correção dessas brechas: Sharma e
+Sheth~\cite{Sharma_2017} demonstram, no contexto de aplicações ASP.NET, como a
+identificação estruturada de falhas de autenticação e de gerenciamento de sessão
+permite corrigi-las antes de sua exploração.
 
-\subsection{Laboratório de XSS}
-% TODO
+\textit{Demonstração prática:} caso documentado de \textit{broken
+authentication}~\cite{Hassan_2018}.
 
-\section{Resultados e Discussão}
-\label{sec:resultados}
-
-% TODO
-
-\section{Conclusão}
-\label{sec:conclusao}
-
-% TODO
-
-% ------------------------------------------------------------------
-% Referências
-% ------------------------------------------------------------------
-\begin{thebibliography}{9}
-
-\bibitem{owasp}
-OWASP Foundation. \textit{OWASP Top 10}. Disponível em:
-\url{https://owasp.org/www-project-top-ten/}.
-
-\end{thebibliography}
+\nocite{*} % Lista todas as referências do .bib, mesmo as ainda não citadas no texto.
+\printbibliography[title={Referências}]
 
 \end{document}
